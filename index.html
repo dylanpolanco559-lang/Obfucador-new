@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LX OFUSCADOR - Modo ASCII</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            font-family: monospace;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: rgba(10,14,27,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #4ecdc4;
+            flex-wrap: wrap;
+        }
+        .lx-badge {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #0a0e27;
+        }
+        .lx-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        .panel {
+            background: rgba(10,14,23,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #4ecdc4;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #4ecdc4;
+        }
+        .panel-title {
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            height: 400px;
+            background: #070b14;
+            border: 1px solid #2a2f45;
+            border-radius: 12px;
+            padding: 15px;
+            color: #e0e5ff;
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        button {
+            background: #2a2f45;
+            border: 1px solid #4ecdc4;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        .btn-primary {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            background: #1a1f35;
+            border: 2px solid #4ecdc4;
+            padding: 8px 15px;
+        }
+        .mode-btn.active {
+            background: #4ecdc4;
+            color: #0a0e27;
+        }
+        .mode-ascii {
+            border-color: #ffaa44;
+            color: #ffaa44;
+        }
+        .mode-ascii.active {
+            background: #ffaa44;
+            color: #0a0e27;
+            border-color: #ffaa44;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c7293;
+            margin-top: 25px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            color: #0a0e27;
+            padding: 12px 24px;
+            border-radius: 10px;
+            animation: fadeOut 2s ease forwards;
+            z-index: 1000;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            background: #0a0e27;
+            border: 2px solid #4ecdc4;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            z-index: 2000;
+            display: none;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #4ecdc4;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .info-text {
+            color: #8b93b0;
+            font-size: 12px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #070b14;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <span class="lx-badge">LX</span>
+                <span class="lx-title">COMUNIDAD</span>
+            </div>
+            <div style="color:#4ecdc4">🔒 Ofuscador Profesional</div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">📝 Código Original</div>
+                    <div class="char-count" id="inputCount">0 caracteres</div>
+                </div>
+                <textarea id="inputCode" placeholder="-- Pega tu script aquí..."></textarea>
+                
+                <div class="mode-buttons">
+                    <button class="mode-btn" onclick="setMode('normal')">🔓 Normal</button>
+                    <button class="mode-btn" onclick="setMode('visible')">👁️ Visible</button>
+                    <button class="mode-btn" onclick="setMode('profesional')">🔒 Profesional</button>
+                    <button class="mode-btn mode-ascii" onclick="setMode('ascii')">🔢 ASCII</button>
+                </div>
+                
+                <div>
+                    <button class="btn-primary" onclick="obfuscate()">✨ Ofuscar</button>
+                    <button onclick="clearInput()">🗑️ Limpiar</button>
+                    <button onclick="loadExample()">📋 Ejemplo</button>
+                </div>
+                
+                <div id="obfuscatedArea" style="display:none; margin-top:15px;">
+                    <div class="panel-header">
+                        <div class="panel-title">🔒 Código Ofuscado</div>
+                        <div class="char-count" id="outputCount">0 caracteres</div>
+                    </div>
+                    <textarea id="outputCode" readonly style="height:250px;"></textarea>
+                    <button onclick="copyOutput()">📋 Copiar</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">📊 Modos de Ofuscación</div>
+                </div>
+                <div id="infoPanel">
+                    <p style="color:#8b93b0;">Selecciona un modo:</p>
+                    <ul style="color:#8b93b0; margin-left:20px; margin-top:10px;">
+                        <li><strong style="color:#4ecdc4;">🔓 Normal</strong> - Ofuscación básica (cambia algunas variables)</li>
+                        <li><strong style="color:#4ecdc4;">👁️ Visible</strong> - Solo números ofuscados</li>
+                        <li><strong style="color:#4ecdc4;">🔒 Profesional</strong> - Variables + strings en hex</li>
+                        <li><strong style="color:#ffaa44;">🔢 ASCII</strong> - Convierte TODO el script a números ASCII</li>
+                    </ul>
+                </div>
+                <div class="info-text" id="asciiInfo" style="display:none;">
+                    💡 <strong>Modo ASCII:</strong> Convierte cada carácter del script a su número ASCII.
+                    Ej: "print" → "112 114 105 110 116"<br>
+                    El script se ejecuta igual pero es ILEGIBLE para humanos.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>LX COMUNIDAD - Modo ASCII convierte todo el script a números</p>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading">
+        <div class="spinner"></div>
+        <h3 style="color:#4ecdc4">Ofuscando...</h3>
+        <p style="color:#8b93b0;">Procesando script</p>
+    </div>
+
+    <script>
+        let currentMode = 'normal';
+        
+        const inputCode = document.getElementById('inputCode');
+        const outputCode = document.getElementById('outputCode');
+        const inputCount = document.getElementById('inputCount');
+        const outputCount = document.getElementById('outputCount');
+        
+        const reserved = new Set([
+            'local', 'function', 'end', 'if', 'then', 'else', 'elseif', 'for', 'while', 'do',
+            'true', 'false', 'nil', 'return', 'break', 'and', 'or', 'not', 'in', 'repeat', 'until',
+            'game', 'workspace', 'Players', 'Instance', 'Color3', 'UDim2', 'Vector3', 'CFrame',
+            'Enum', 'task', 'wait', 'print', 'GetService', 'WaitForChild', 'fromRGB', 'new',
+            'Connect', 'Destroy', 'Teleport', 'PlaceId'
+        ]);
+        
+        function updateInputCount() {
+            inputCount.textContent = inputCode.value.length + ' caracteres';
+        }
+        
+        inputCode.addEventListener('input', updateInputCount);
+        
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            if (mode === 'normal') document.querySelector('.mode-btn:nth-child(1)').classList.add('active');
+            if (mode === 'visible') document.querySelector('.mode-btn:nth-child(2)').classList.add('active');
+            if (mode === 'profesional') document.querySelector('.mode-btn:nth-child(3)').classList.add('active');
+            if (mode === 'ascii') document.querySelector('.mode-btn:nth-child(4)').classList.add('active');
+            
+            let asciiInfo = document.getElementById('asciiInfo');
+            if (mode === 'ascii') {
+                asciiInfo.style.display = 'block';
+            } else {
+                asciiInfo.style.display = 'none';
+            }
+            
+            showToast(`Modo ${mode.toUpperCase()} activado`);
+        }
+        
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        function showToast(msg) {
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+        
+        // ========== OFUSCADOR COMPLETO ==========
+        function obfuscate() {
+            let code = inputCode.value;
+            if (code.trim() === '') {
+                showToast('❌ Escribe código primero');
+                return;
+            }
+            
+            showLoading();
+            
+            setTimeout(() => {
+                try {
+                    let result = code;
+                    
+                    if (currentMode === 'normal') {
+                        result = ofuscarNormal(code);
+                        showToast('✅ Modo Normal: Ofuscado');
+                    }
+                    else if (currentMode === 'visible') {
+                        result = ofuscarVisible(code);
+                        showToast('✅ Modo Visible: Números ofuscados');
+                    }
+                    else if (currentMode === 'profesional') {
+                        result = ofuscarProfesional(code);
+                        showToast('✅ Modo Profesional: Ofuscado');
+                    }
+                    else if (currentMode === 'ascii') {
+                        result = ofuscarASCII(code);
+                        showToast('✅ Modo ASCII: Todo convertido a números');
+                    }
+                    
+                    outputCode.value = result;
+                    document.getElementById('obfuscatedArea').style.display = 'block';
+                    outputCount.textContent = result.length + ' caracteres';
+                    hideLoading();
+                    
+                } catch(e) {
+                    showToast('❌ Error: ' + e.message);
+                    hideLoading();
+                }
+            }, 500);
+        }
+        
+        function ofuscarNormal(code) {
+            let varMap = new Map();
+            let counter = 0;
+            let regex = /\blocal\s+([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
+            let match;
+            while ((match = regex.exec(code)) !== null && counter < 5) {
+                if (!reserved.has(match[1]) && !varMap.has(match[1])) {
+                    varMap.set(match[1], '_' + counter.toString(16).toUpperCase());
+                    counter++;
+                }
+            }
+            varMap.forEach((newName, oldName) => {
+                code = code.replace(new RegExp('\\b' + oldName + '\\b', 'g'), newName);
+            });
+            return code;
+        }
+        
+        function ofuscarVisible(code) {
+            return code.replace(/\b(\d+)\b/g, function(m) {
+                if (m.length > 1 && parseInt(m) < 500) return '0x' + parseInt(m).toString(16);
+                return m;
+            });
+        }
+        
+        function ofuscarProfesional(code) {
+            let varMap = new Map();
+            let counter = 0;
+            let regex = /\blocal\s+([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
+            let match;
+            while ((match = regex.exec(code)) !== null) {
+                if (!reserved.has(match[1]) && !varMap.has(match[1])) {
+                    varMap.set(match[1], '_0x' + counter.toString(16).toUpperCase());
+                    counter++;
+                }
+            }
+            varMap.forEach((newName, oldName) => {
+                code = code.replace(new RegExp('\\b' + oldName + '\\b', 'g'), newName);
+            });
+            code = code.replace(/"(.*?)"/g, function(m, s) {
+                let hex = '';
+                for (let i = 0; i < s.length; i++) hex += '\\x' + s.charCodeAt(i).toString(16);
+                return '"' + hex + '"';
+            });
+            return code;
+        }
+        
+        function ofuscarASCII(code) {
+            let resultado = "";
+            
+            // Convertir cada carácter del script a su código ASCII
+            for (let i = 0; i < code.length; i++) {
+                let char = code[i];
+                let ascii = char.charCodeAt(0);
+                resultado += ascii;
+                if (i < code.length - 1) {
+                    resultado += " ";
+                }
+            }
+            
+            // Crear loader para ejecutar el código ASCII
+            let loader = `-- Ofuscado con modo ASCII por LX COMUNIDAD
+-- Los números representan cada carácter del script original
+local ascii_codes = {${resultado}}
+
+local function ejecutar()
+    local script_str = ""
+    for i, code in ipairs(ascii_codes) do
+        script_str = script_str .. string.char(code)
+    end
+    local func = loadstring(script_str)
+    if func then
+        func()
+    else
+        print("Error al ejecutar script ofuscado")
+    end
+end
+
+ejecutar()`;
+            
+            return loader;
+        }
+        
+        function copyOutput() {
+            if (outputCode.value === '') {
+                showToast('❌ No hay código para copiar');
+                return;
+            }
+            outputCode.select();
+            document.execCommand('copy');
+            showToast('📋 Código copiado');
+        }
+        
+        function clearInput() {
+            inputCode.value = '';
+            outputCode.value = '';
+            document.getElementById('obfuscatedArea').style.display = 'none';
+            updateInputCount();
+            showToast('🗑️ Limpiado');
+        }
+        
+        function loadExample() {
+            inputCode.value = `-- Script de ejemplo
+local player = game.Players.LocalPlayer
+local function showMessage(text)
+    print("Mensaje: " .. text)
+end
+
+showMessage("Hola desde LX COMUNIDAD")
+
+for i = 1, 5 do
+    task.wait(1)
+    print("Iteración " .. i)
+end`;
+            updateInputCount();
+            showToast('📝 Ejemplo cargado');
+        }
+        
+        updateInputCount();
+    </script>
+</body>
+                                                                </html>
